@@ -17,8 +17,9 @@ export const BADGE_DEFS: BadgeDef[] = [
   { id: 'combo_10', name: '十连火箭', desc: '单局达成 10 连击', icon: '🔥' },
   { id: 'review_master', name: '错题终结者', desc: '复习累计晋升 20 张记忆卡', icon: '🧹' },
   { id: 'speed_15', name: '闪电心算', desc: '限时战中答对 15 题以上', icon: '⚡' },
-  { id: 'table_master', name: '口诀大师', desc: '终极试炼拿到 3 星', icon: '👑' },
-  { id: 'all_stars', name: '满星舰队', desc: '全部 12 关都拿满 3 星', icon: '🏆' },
+  { id: 'table_master', name: '口诀大师', desc: '乘法口诀终极试炼拿到 3 星', icon: '👑' },
+  { id: 'calc_master', name: '速算大师', desc: '加减速算岛终极试炼拿到 3 星', icon: '🥇' },
+  { id: 'all_stars', name: '满星舰队', desc: '单模块全部 12 关拿满 3 星', icon: '🏆' },
 ]
 
 /** 等级曲线：Lv = √(XP/50) + 1，前期升得快、后期放缓 */

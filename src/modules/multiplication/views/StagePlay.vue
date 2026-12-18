@@ -124,7 +124,7 @@ function finish(): void {
     answered: answered.value,
     correct: correctCount.value,
     boss: stage.kind !== 'normal',
-    finalStage: stage.id === 'final-boss',
+    finalBadgeId: stage.id === 'final-boss' ? 'table_master' : undefined,
     speedClear: stage.timeLimit ? correctCount.value : undefined,
   })
 }

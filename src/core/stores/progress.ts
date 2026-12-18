@@ -128,7 +128,8 @@ export const useProgressStore = defineStore('progress', {
         answered: number
         correct: number
         boss: boolean
-        finalStage?: boolean
+        /** 模块自适应的终局徽章（如口诀大师/速算大师），本关 3 星时颁发 */
+        finalBadgeId?: string
         speedClear?: number
       },
     ): string[] {
@@ -152,7 +153,7 @@ export const useProgressStore = defineStore('progress', {
       if (this.totalStars >= 1) tryBadge('first_clear')
       if (bestCombo >= 10) tryBadge('combo_10')
       if (opts.speedClear && opts.speedClear >= 15) tryBadge('speed_15')
-      if (opts.finalStage && stars === 3) tryBadge('table_master')
+      if (opts.finalBadgeId && stars === 3) tryBadge(opts.finalBadgeId)
       // 满星舰队：12 个正式关卡全部三星（quick-fire 自由战不计入）
       {
         const formal = Object.entries(m.stageResults).filter(([id]) => id !== 'quick-fire')
