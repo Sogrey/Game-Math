@@ -1,0 +1,191 @@
+/* ============ 数学游戏星球 · 全局样式 ============ */
+/* 主题：明快天空蓝 + 星星金，儿童友好大字大按钮 */
+
+:root {
+  --bg: #f2f7ff;
+  --ink: #2b3a55;
+  --ink-soft: #6b7a99;
+  --brand: #4f7cff;
+  --brand-deep: #3560e6;
+  --brand-soft: #e3edff;
+  --gold: #ffb703;
+  --good: #2ec27e;
+  --good-soft: #e0f8ec;
+  --bad: #ff5d5d;
+  --bad-soft: #ffe8e8;
+  --card: #ffffff;
+  --line: #e2e9f5;
+  --radius: 18px;
+  --shadow: 0 6px 18px rgba(60, 100, 190, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  background:
+    radial-gradient(1000px 480px at 88% -6%, #ffe3b3cc 0%, transparent 58%),
+    radial-gradient(760px 420px at -8% 6%, #c9defbcc 0%, transparent 55%),
+    radial-gradient(900px 500px at 50% 110%, #ffd9e0aa 0%, transparent 60%),
+    linear-gradient(180deg, #dceeff 0%, #e9f4ff 46%, #fdf1de 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* ---- 通用按钮 ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  cursor: pointer;
+  border-radius: 14px;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(180deg, #6d98ff 0%, var(--brand) 60%, var(--brand-deep) 100%);
+  box-shadow: 0 4px 0 var(--brand-deep), 0 8px 16px rgba(53, 96, 230, 0.28);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+}
+
+.btn:hover {
+  filter: brightness(1.06);
+}
+
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--brand-deep);
+}
+
+.btn.ghost {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  box-shadow: 0 4px 0 #c9d9f6;
+}
+
+.btn.gold {
+  background: linear-gradient(180deg, #ffcf4d 0%, var(--gold) 60%, #f4a300 100%);
+  box-shadow: 0 4px 0 #d18f00, 0 8px 16px rgba(244, 163, 0, 0.32);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- 通用卡片 ---- */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+}
+
+/* ---- 星星 ---- */
+.stars {
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--gold);
+}
+
+/* ---- 动画 ---- */
+@keyframes pop-in {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes float-up {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-36px);
+    opacity: 0;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.75;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(6deg);
+  }
+}
+
+@keyframes shine-sweep {
+  0% {
+    background-position: -140% 0;
+  }
+  100% {
+    background-position: 240% 0;
+  }
+}
