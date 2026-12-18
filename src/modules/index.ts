@@ -9,6 +9,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { registerModule } from '@/core/module-registry'
 import { multiplicationModule, multiplicationRoutes } from './multiplication'
+import { additionModule, additionRoutes } from './addition'
 
 /** 规划中的后续模块（大厅占位卡，未上线） */
 export interface PlannedModule {
@@ -20,17 +21,20 @@ export interface PlannedModule {
 }
 
 export const PLANNED_MODULES: PlannedModule[] = [
-  { id: 'addition', name: '加减速算岛', icon: '🏝️', grade: '小学低年级', tagline: '凑十法 / 破十法 / 进退位，练成闪电心算' },
   { id: 'fraction', name: '分数小当家', icon: '🍕', grade: '小学高年级', tagline: '切披萨学分数，通分约分一场大厨比拼' },
+  { id: 'solid', name: '几何拼图大师', icon: '🧩', grade: '初中', tagline: '旋转平移证全等，拼图通关四边形' },
   { id: 'equation', name: '方程迷宫', icon: '🧭', grade: '初中', tagline: '每解一步方程，迷宫就亮一盏灯' },
   { id: 'function', name: '函数岛', icon: '📈', grade: '高中', tagline: '画对函数才能搭出航线，飞出函数岛' },
-  { id: 'solid', name: '几何拼图大师', icon: '🧩', grade: '初中', tagline: '旋转平移证全等，拼图通关四边形' },
 ]
 
 /** 已上线模块的路由包 */
-const packages: { routes: RouteRecordRaw[] }[] = [{ routes: multiplicationRoutes }]
+const packages: { routes: RouteRecordRaw[] }[] = [
+  { routes: multiplicationRoutes },
+  { routes: additionRoutes },
+]
 
 // 注册到平台大厅
 registerModule(multiplicationModule)
+registerModule(additionModule)
 
 export const moduleRoutes: RouteRecordRaw[] = packages.flatMap((p) => p.routes)
