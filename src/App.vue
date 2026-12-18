@@ -4,7 +4,8 @@
 
 <template>
   <div class="app-shell">
-    <RouterView />
+    <!-- key=fullPath：同组件不同参数导航（如 /mult/play/x1 → x2 的"下一关"）强制重建，避免关卡状态残留 -->
+    <RouterView :key="$route.fullPath" />
   </div>
 </template>
 
