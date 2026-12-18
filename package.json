@@ -1,0 +1,25 @@
+{
+  "name": "game-math",
+  "private": true,
+  "version": "0.1.0",
+  "description": "数学游戏星球 — Play Games. Learn Math. 游戏化的小初高数学学习平台（灵感来自 HKUDS/Game-Anything）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "pinia": "^2.3.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "~5.7.3",
+    "vite": "^6.0.5",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vue-tsc": "^2.2.0"
+  }
+}
