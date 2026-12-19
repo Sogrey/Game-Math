@@ -10,6 +10,7 @@ import type { RouteRecordRaw } from 'vue-router'
 import { registerModule } from '@/core/module-registry'
 import { multiplicationModule, multiplicationRoutes } from './multiplication'
 import { additionModule, additionRoutes } from './addition'
+import { compareModule, compareRoutes } from './compare'
 
 /** 规划中的后续模块（大厅占位卡，未上线） */
 export interface PlannedModule {
@@ -31,10 +32,12 @@ export const PLANNED_MODULES: PlannedModule[] = [
 const packages: { routes: RouteRecordRaw[] }[] = [
   { routes: multiplicationRoutes },
   { routes: additionRoutes },
+  { routes: compareRoutes },
 ]
 
 // 注册到平台大厅
 registerModule(multiplicationModule)
 registerModule(additionModule)
+registerModule(compareModule)
 
 export const moduleRoutes: RouteRecordRaw[] = packages.flatMap((p) => p.routes)
