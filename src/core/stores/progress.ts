@@ -154,9 +154,11 @@ export const useProgressStore = defineStore('progress', {
       if (bestCombo >= 10) tryBadge('combo_10')
       if (opts.speedClear && opts.speedClear >= 15) tryBadge('speed_15')
       if (opts.finalBadgeId && stars === 3) tryBadge(opts.finalBadgeId)
-      // 满星舰队：12 个正式关卡全部三星（quick-fire 自由战不计入）
+      // 满星舰队：12 个正式关卡全部三星（quick-fire 与 tower-* 塔层不计入）
       {
-        const formal = Object.entries(m.stageResults).filter(([id]) => id !== 'quick-fire')
+        const formal = Object.entries(m.stageResults).filter(
+          ([id]) => id !== 'quick-fire' && !id.startsWith('tower-'),
+        )
         if (formal.length >= 12 && formal.every(([, r]) => r.stars === 3)) tryBadge('all_stars')
       }
       return earned

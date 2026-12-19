@@ -19,6 +19,7 @@ export const BADGE_DEFS: BadgeDef[] = [
   { id: 'speed_15', name: '闪电心算', desc: '限时战中答对 15 题以上', icon: '⚡' },
   { id: 'table_master', name: '口诀大师', desc: '乘法口诀终极试炼拿到 3 星', icon: '👑' },
   { id: 'calc_master', name: '速算大师', desc: '加减速算岛终极试炼拿到 3 星', icon: '🥇' },
+  { id: 'tower_master', name: '破塔勇士', desc: '登上比较魔塔第 50 层塔顶（3 星）', icon: '🏰' },
   { id: 'all_stars', name: '满星舰队', desc: '单模块全部 12 关拿满 3 星', icon: '🏆' },
 ]
 
