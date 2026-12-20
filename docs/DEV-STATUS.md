@@ -1,7 +1,7 @@
 # Game-Math 开发状态与交接文档
 
 > 用途：新对话/新会话接入时快速了解项目现状。**先读本文，再读 README.md**。
-> 本文档随里程碑更新，最后一次更新：2026-12-19（比大小模块上线后）。
+> 本文档随里程碑更新，最后一次更新：2026-12-19（用户系统上线后）。
 
 ---
 
@@ -20,8 +20,8 @@ Vue3 + Vite + TS + Pinia + Vue Router，**单文件构建**（`vite-plugin-singl
 
 | 项 | 状态 |
 | --- | --- |
-| 已上线模块 | ① 乘法口诀（12 关）② 加减速算岛（12 关）③ 比大小（12 关基础 + 50 层比较魔塔 + 快问快答 + 错题舱） |
-| 最新提交 | `1b216cf`（docs: 比大小玩法与测试说明），已推送，CI 全绿 |
+| 已上线模块 | ① 乘法口诀（12 关）② 加减速算岛（12 关）③ 比大小（12 关基础 + 50 层比较魔塔 + 快问快答 + 错题舱）；**本地用户系统（注册/登录/多用户隔离）** |
+| 最新提交 | 以 `git log` 为准（用户系统 feat 已推送后），CI 全绿 |
 | 工作区 | 干净 |
 | 构建产物 | `dist/index.html` 约 325KB / gzip 95KB，单文件内联全部 JS/CSS |
 | 测试 | 逻辑单测 4 套 + E2E 4 套，**全绿**（数字见第六节） |
@@ -37,13 +37,15 @@ src/
 ├── router/index.ts
 ├── styles/main.css              # 全局主题（太空童趣风）
 ├── core/                        # 零业务知识，全部模块共享
+│   ├── auth.ts                   #   本地用户系统（注册/登录/登出，账密 salt+哈希，数据不出网）
 │   ├── types.ts                 #   GameModuleDef 契约
 │   ├── module-registry.ts
 │   ├── srs.ts                   #   Leitner 盒子（0/1/3/7/14 天）
 │   ├── gamification.ts          #   8 枚徽章 + XP；终局徽章以 finalBadgeId 参数解耦
 │   ├── speak.ts                 #   Web Speech 朗读
-│   └── stores/progress.ts       #   Pinia + localStorage（key: game-math:progress:v1）
-├── views/Home.vue               # 平台大厅
+│   └── stores/progress.ts       #   Pinia + localStorage（key: game-math:progress:<用户>:v1，按用户隔离）
+├── views/Home.vue               # 平台大厅（含当前用户 + 切换用户）
+├── views/AuthView.vue           # 登录/注册页（未登录时 App.vue 显示它）
 └── modules/
     ├── index.ts                 # ★ 装配点：registerModule() + 路由聚合
     ├── multiplication/          # 模块1：index/data/views(LearnTable,ModuleHome,StagePlay,ReviewRoom)
@@ -99,6 +101,17 @@ src/
 
 ---
 
+
+---
+
+## 四·五、用户系统实现要点（2026-12 新增）
+
+- **core/auth.ts**：用户表存 `game-math:users:v1`（`{ salt, hash }`，cyrb53 轻量哈希，非明文、非安全级）；会话存 `game-math:current-user`；`currentUserRef`（vue ref）驱动 App.vue 门禁与 Home 用户名显示；
+- **多用户隔离**：`progress.ts` 的存档 key 改为 `game-math:progress:<用户>:v1`；`initProgressPersistence(user)` 在登录/登出时切换读写（登出 `$reset()` 内存清零）；App.vue `watch(currentUserRef)` 触发换档；
+- **错题闭环**：所有答题入口（闯关 / 快问快答 / 魔塔训练怪）答错都调 `recordAnswer` 进错题本；错题舱里**答对即移出**（`reviewAnswer` correct 分支直接 delete），答错留下继续练，直到全部答对、错题本清空；`dueCards` 返回在册全部（按累计答错次数排序）；
+- **魔塔错题 key 坑（已修）**：训练怪错题必须用原始 `q.key`（`makeQuestionByKey` 无法还原带前缀的 key，会导致复习页空跑）；
+- **E2E 登录**：三个 E2E 脚本都有 `login(page)` 辅助（写会话+用户表+该用户存档后 reload）；直接改 localStorage 后必须 reload，SPA 内存态不会自动感知。
+
 ## 五、环境与工作流
 
 | 项 | 说明 |
@@ -128,11 +141,13 @@ node .temp/test-logic-add.ts    # 加减 18 项
 node .temp/test-logic-cmp.ts    # 比大小 48 项（含魔塔卡值反解一致性）
 npx esbuild .temp/test-logic-maze.ts --bundle --format=esm --platform=node --outfile=.temp/_maze.test.mjs && node .temp/_maze.test.mjs
                                  # 迷宫 11630 项（连通/卡点/覆盖/可解性/难度曲线/50 层全量）
+npx esbuild .temp/test-logic-auth.ts --bundle --format=esm --platform=node --outfile=.temp/_auth.test.mjs && node .temp/_auth.test.mjs
+                                 # 用户系统 16 项（注册/登录/登出/会话恢复）
 
 # E2E（先 npm run dev，驱动本机 Edge）
 node .temp/e2e.mjs              # 乘法 21 项
 node .temp/e2e-island.mjs       # 加减 23 项
-node .temp/e2e-compare.mjs      # 比大小 39 项（含魔塔真实通关/刷新停层/逐格移动）
+node .temp/e2e-compare.mjs      # 比大小 46 项（含魔塔真实通关/刷新停层/逐格移动/错题移出/多用户隔离）
 ```
 
 > 注：`test-logic-maze.ts` 引用了带扩展名 import，直接 `node` 跑没问题；`.ts` 里如果 import 无扩展名的源文件则必须 esbuild bundle 后运行。
@@ -148,7 +163,8 @@ node .temp/e2e-compare.mjs      # 比大小 39 项（含魔塔真实通关/刷�
 4. **GitHub Pages 首次部署失败**：需网页端开 Pages 且 Source 选「GitHub Actions」；
 5. **磁塔 UI 两个坑**：①绝对定位勇者用百分比 padding 会按容器宽算成两倍大（改 SVG 内缩 78%）；②结算弹窗遮罩要用 `position: fixed` + `rgba(0,0,0,.82)` 才能盖满右侧地图区；
 6. **楼层滚动**：v-for 的 ref 回调时机不可靠（首屏不滚动），用 `watch(floorNo) + nextTick + scrollIntoView`；
-7. **迷宫数值天花板**：门卡数值受算式反解器限制（mixed ≤101），后期难度别想着加数字，加迷宫尺寸/卡数/降初始力量。
+7. **迷宫数值天花板**：门卡数值受算式反解器限制（mixed ≤101），后期难度别想着加数字，加迷宫尺寸/卡数/降初始力量；
+8. **E2E 直接改 localStorage 无效于 SPA 内存态**：测试里改存档后必须 `page.reload()` 重新引导，否则页面读的是内存里的旧 store；`page.evaluate` 里不能用 Node 侧函数（如 evalDoor），要内联实现。
 
 ---
 
