@@ -35,6 +35,7 @@ import { MODULE_ID, TOWER_STAGE_IDS, towerStars } from '../index'
 import { useProgressStore } from '@/core/stores/progress'
 import { BADGE_DEFS, stageBonusXp, xpForAnswer } from '@/core/gamification'
 import { speak } from '@/core/speak'
+import { currentUserRef } from '@/core/auth'
 
 const router = useRouter()
 const route = useRoute()
@@ -42,12 +43,12 @@ const store = useProgressStore()
 
 const key = (p: Point) => `${p.x},${p.y}`
 
-/** 当前所在层号的本地记录：刷新 / 回主厅再进来都回到这一层，不会自动往前退 */
-const FLOOR_STORE_KEY = 'game-math:compare:tower-floor'
+/** 当前层号本地记录（按用户隔离）：刷新 / 回主厅再进来都回到这一层 */
+const floorStoreKey = computed(() => `game-math:compare:${currentUserRef.value ?? 'guest'}:tower-floor`)
 
 function readSavedFloor(): number | null {
   try {
-    const n = Number(localStorage.getItem(FLOOR_STORE_KEY))
+    const n = Number(localStorage.getItem(floorStoreKey.value))
     return Number.isInteger(n) && n >= 1 && n <= MAZE_FLOORS.length ? n : null
   } catch {
     return null
@@ -79,7 +80,7 @@ watch(
   floorNo,
   (n) => {
     try {
-      localStorage.setItem(FLOOR_STORE_KEY, String(n))
+      localStorage.setItem(floorStoreKey.value, String(n))
     } catch {
       /* 隐私模式下写不了就算了 */
     }
@@ -567,6 +568,8 @@ function answerTrain(sym: '>' | '<' | '='): void {
     trainFlash.value = 'bad'
     trainFlashText.value = `答错了：${q.leftVal} ${q.answer} ${q.rightVal}。爱心 -1`
     speak(q.spoken)
+    // 训练怪答错也进错题本（所有答题过程错题都记录；key 用原始题面，错题舱可还原）
+    store.recordAnswer(MODULE_ID, q.key, false, 0)
     trainQuestion.value = buildQuestions(level.value.trainKind, 1)[0]
     if (hearts.value <= 0) {
       panel.value = null
