@@ -10,9 +10,11 @@ import { getModules } from '@/core/module-registry'
 import { PLANNED_MODULES } from '@/modules'
 import { useProgressStore } from '@/core/stores/progress'
 import { BADGE_DEFS, levelFromXp, xpForLevel } from '@/core/gamification'
+import { currentUserRef, logout } from '@/core/auth'
 
 const store = useProgressStore()
 const liveModules = computed(() => getModules().filter((m) => m.status === 'live'))
+const user = computed(() => currentUserRef.value ?? '')
 
 const level = computed(() => levelFromXp(store.player.xp))
 const xpProgress = computed(() => {
@@ -46,6 +48,12 @@ const xpProgress = computed(() => {
         把小初高数学变成能玩的游戏——不是被动刷题，而是让知识住进游戏规则里：答对口诀才能发射火箭，连击越猛奖励越高，错题会自己跳出来等你复习。
       </p>
     </header>
+
+    <!-- 当前用户 -->
+    <section class="user-row">
+      <span class="u-chip">🧑‍🚀 {{ user }}</span>
+      <button class="u-logout" title="切换用户（数据保留在本机）" @click="logout">切换用户</button>
+    </section>
 
     <!-- 玩家状态条 -->
     <section class="player card">
@@ -444,5 +452,43 @@ const xpProgress = computed(() => {
 
 .footer a {
   color: var(--brand-deep);
+}
+
+/* 当前用户行 */
+.user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 1080px;
+  margin: 0 auto 10px;
+  padding: 0 20px;
+}
+
+.u-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.u-logout {
+  padding: 6px 14px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.u-logout:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 </style>

@@ -11,7 +11,6 @@ import { useRouter } from 'vue-router'
 import { makeQuestionByKey, type Question } from '../data'
 import { useProgressStore } from '@/core/stores/progress'
 import { MODULE_ID } from '../index'
-import { GRADUATED_BOX, BOXES } from '@/core/srs'
 import { speak } from '@/core/speak'
 
 type Phase = 'intro' | 'asking' | 'right' | 'wrong' | 'done'
@@ -35,7 +34,6 @@ const dueCount = computed(() => store.dueCards(MODULE_ID).length)
 const summary = computed(() => store.wrongBookSummary(MODULE_ID))
 const total = computed(() => queue.value.length)
 const remaining = computed(() => Math.max(0, total.value - pos.value))
-const wrongBook = computed(() => store.module(MODULE_ID).wrongBook)
 
 function start(): void {
   queue.value = store.dueCards(MODULE_ID)
@@ -64,15 +62,10 @@ function pick(opt: number): void {
   const key = current.value.key
 
   if (opt === current.value.answer) {
-    const before = wrongBook.value[key]?.box ?? 0
     store.reviewAnswer(MODULE_ID, key, true)
-    const after = wrongBook.value[key]?.box ?? 0
-    if (after >= GRADUATED_BOX && before < GRADUATED_BOX) {
-      sessionGraduated.value += 1
-      toast.value = '🎓 这句口诀毕业啦！'
-    } else {
-      toast.value = `很好，下次 ${BOXES[after].intervalDays} 天后再见`
-    }
+    // 答对即移出错题本
+    sessionGraduated.value += 1
+    toast.value = '🎓 答对啦，这句口诀移出错题本！'
     sessionDone.value += 1
     phase.value = 'right'
     setTimeout(advance, 900)
@@ -126,13 +119,13 @@ onMounted(() => {
 
     <!-- 开始页：说明 + 到期数 -->
     <section v-if="phase === 'intro'" class="card intro">
-      <p class="kicker">答对一次，重逢间隔拉长；连升 5 盒，口诀毕业</p>
+      <p class="kicker">答对即移出错题本；答错留下继续练，全部答对错题本清空</p>
       <div class="due-big" :class="{ hot: dueCount > 0 }">
         <span class="due-num">{{ dueCount }}</span>
         <span class="due-label">句口诀到期待复习</span>
       </div>
       <p class="meta" v-if="summary.total > 0">
-        错题舱在册 {{ summary.total }} 句 · 已毕业 {{ summary.graduated }} 句
+        错题舱在册 {{ summary.total }} 句 · 已移出 {{ summary.graduated }} 句
       </p>
       <p class="meta" v-else>错题舱空空如也——去闯关或快问快答，答错的口诀会自动收进来。</p>
       <div class="actions">
@@ -191,7 +184,7 @@ onMounted(() => {
       <ul class="stats">
         <li>复习 <b>{{ sessionDone }}</b> 张</li>
         <li>答错 <b>{{ sessionWrong }}</b> 张</li>
-        <li>毕业 <b>{{ sessionGraduated }}</b> 句</li>
+        <li>移出 <b>{{ sessionGraduated }}</b> 句</li>
       </ul>
       <p v-if="summary.due > 0" class="meta">还有 {{ summary.due }} 句在舱等待，继续消灭它们。</p>
       <div class="actions">

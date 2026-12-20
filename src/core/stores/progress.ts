@@ -6,7 +6,7 @@
  * 数据只存在本机浏览器，不上传。
  */
 import { defineStore } from 'pinia'
-import { onWrong, onRight, newCard, isDue, GRADUATED_BOX, type SRSCard } from '@/core/srs'
+import { onWrong, newCard, type SRSCard } from '@/core/srs'
 import { levelFromXp } from '@/core/gamification'
 
 export interface StageResult {
@@ -40,7 +40,13 @@ interface ProgressState {
   modules: Record<string, ModuleState>
 }
 
-const STORAGE_KEY = 'game-math:progress:v1'
+const STORAGE_PREFIX = 'game-math:progress'
+
+/** 当前用户的存档 key（未登录返回 null，不落盘） */
+let activeUser: string | null = null
+function storageKey(): string | null {
+  return activeUser ? `${STORAGE_PREFIX}:${activeUser}:v1` : null
+}
 
 function emptyModule(): ModuleState {
   return {
@@ -99,22 +105,20 @@ export const useProgressStore = defineStore('progress', {
       }
     },
 
-    /** 复习场景的答题：直接驱动记忆卡升降盒 */
+    /** 复习场景的答题：答对即移出错题本；答错留下（打回 0 号盒、立即到期） */
     reviewAnswer(moduleId: string, factKey: string, correct: boolean): void {
       const m = this.module(moduleId)
       m.stats.answered += 1
-      const card = m.wrongBook[factKey] ?? newCard()
       if (correct) {
         m.stats.correct += 1
-        const before = card.box
-        const next = onRight(card)
-        m.wrongBook[factKey] = next
-        if (before < GRADUATED_BOX && next.box === GRADUATED_BOX) {
+        if (m.wrongBook[factKey]) {
+          // 答对即移出错题本，直到全部答对、错题本清空
+          delete m.wrongBook[factKey]
           m.stats.reviewGraduated += 1
           if (m.stats.reviewGraduated >= 20) this.awardBadge('review_master')
         }
       } else {
-        m.wrongBook[factKey] = onWrong(card)
+        m.wrongBook[factKey] = onWrong(m.wrongBook[factKey] ?? newCard())
       }
     },
 
@@ -172,23 +176,22 @@ export const useProgressStore = defineStore('progress', {
       return (prev?.stars ?? 0) >= 1
     },
 
-    /** 错题本中待复习的记忆卡 key（按到期先后） */
+    /** 错题本中待复习的 key（在册全部待复习：按累计答错次数从多到少） */
     dueCards(moduleId: string): string[] {
       const m = this.module(moduleId)
       return Object.entries(m.wrongBook)
-        .filter(([, c]) => isDue(c))
-        .sort((x, y) => x[1].due - y[1].due)
+        .sort((x, y) => y[1].wrong - x[1].wrong)
         .map(([k]) => k)
     },
 
-    /** 错题本概览：待复习数 / 在册数 / 已毕业数 */
+    /** 错题本概览：待复习数（在册全部）/ 在册数 / 已移出数 */
     wrongBookSummary(moduleId: string): { due: number; total: number; graduated: number } {
       const m = this.module(moduleId)
       const cards = Object.values(m.wrongBook)
       return {
-        due: cards.filter((c) => isDue(c)).length,
+        due: cards.length,
         total: cards.length,
-        graduated: cards.filter((c) => c.box >= GRADUATED_BOX).length,
+        graduated: m.stats.reviewGraduated,
       }
     },
 
@@ -198,11 +201,18 @@ export const useProgressStore = defineStore('progress', {
   },
 })
 
-/** main.ts 调用：读本机存档 + 之后每次变更自动写回 */
-export function initProgressPersistence(): void {
+/** main.ts / 登录登出时调用：读当前用户存档 + 之后每次变更自动写回 */
+let persisted = false
+export function initProgressPersistence(user: string | null): void {
+  activeUser = user
   const store = useProgressStore()
+  if (!user) {
+    // 未登录：内存清零，不读写存档
+    store.$reset()
+    return
+  }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(storageKey()!)
     if (raw) {
       const data = JSON.parse(raw) as ProgressState
       if (data && typeof data === 'object') {
@@ -212,11 +222,16 @@ export function initProgressPersistence(): void {
   } catch {
     /* 存档损坏则从零开始 */
   }
-  store.$subscribe((_mutation, state) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-    } catch {
-      /* 存储满则忽略 */
-    }
-  })
+  // 订阅只注册一次（多次登录不会叠加写回器）
+  if (!persisted) {
+    persisted = true
+    store.$subscribe((_mutation, state) => {
+      try {
+        const key = storageKey()
+        if (key) localStorage.setItem(key, JSON.stringify(state))
+      } catch {
+        /* 存储满则忽略 */
+      }
+    })
+  }
 }

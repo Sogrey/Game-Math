@@ -157,7 +157,7 @@ function resetProgress(): void {
           <span class="f-name">错题舱</span>
           <span class="f-desc" v-if="wrongSummary.due > 0">🔴 {{ wrongSummary.due }} 条口诀到期待复习</span>
           <span class="f-desc" v-else>
-            {{ wrongSummary.total > 0 ? `已毕业 ${wrongSummary.graduated} / 在册 ${wrongSummary.total} 条` : '暂无错题，保持住！' }}
+            {{ wrongSummary.total > 0 ? `已移出 ${wrongSummary.graduated} / 在册 ${wrongSummary.total} 条` : '暂无错题，保持住！' }}
           </span>
         </button>
       </div>
